@@ -1,0 +1,19 @@
+name: Icones
+on:
+  workflow_dispatch:
+  push:
+    paths: [icone.svg, .github/workflows/icones.yml]
+permissions:
+  contents: write
+jobs:
+  icones:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq librsvg2-bin
+      - run: for n in 180 192 512; do rsvg-convert -w $n -h $n icone.svg -o icone-$n.png; done
+      - run: |
+          git config user.name "icones"
+          git config user.email "icones@users.noreply.github.com"
+          git add icone-*.png
+          git diff --cached --quiet || (git commit -m "Icones do aplicativo" && git push)
