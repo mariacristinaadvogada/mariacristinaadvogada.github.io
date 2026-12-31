@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maria Cristina Advogada</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17100C">
+<meta name="apple-mobile-web-app-title" content="MC Advocacia">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<style>html{background:#17100C}#abre{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;background:#17100C;color:#F4EDE1;font:18px "Century Gothic",Arial,sans-serif}#abre img{width:112px;border-radius:22px}#abre button{padding:14px 26px;border:0;border-radius:3px;background:#D9BC74;font:700 17px "Century Gothic",Arial,sans-serif;cursor:pointer}</style>
+</head>
+<body>
+<div id="abre"><img src="/icone.svg" alt=""><span role="status">Abrindo o sistema</span></div>
+<script>
+window.SERVIDOR = 'https://script.google.com/macros/s/AKfycbyMHSYBmMOo3JMgjqhyX8v7A75j7a5scRxc6zPWjI9FE8L20ovVVDRmayQILfxnyENl/exec';
+(function () {
+  var K = 'mc-telas', t = null, pedido = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedido = e; });
+  if (!location.hash) history.replaceState(null, '', location.pathname + location.search + '#entrar');
+  function busca() {
+    return fetch(window.SERVIDOR, { method: 'POST', body: JSON.stringify({ acao: 'tela', d: { ver: t ? t.ver : '' } }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) throw r; if (!r.r.tela) return null;
+      try { localStorage.setItem(K, r.r.tela); } catch (e) { /* aparelho sem espaço: busca de novo na próxima vez */ }
+      return JSON.parse(r.r.tela);
+    });
+  }
+  function abre(x) {
+    t = x; document.getElementById('abre').remove();
+    var s = document.createElement('style'); s.textContent = t.css; document.head.appendChild(s);
+    document.body.insertAdjacentHTML('beforeend', t.html);
+    var j = document.createElement('script'); j.textContent = t.js; document.body.appendChild(j);
+    window.ENDERECO = location.origin + '/';
+    if (pedido) { window.mcPedido = pedido; j = document.createElement('script'); j.textContent = 'convite = window.mcPedido; if (ROTA.hash === "#entrar") desenhar(true);'; document.body.appendChild(j); }
+  }
+  function confere() {
+    busca().then(function (n) {
+      if (!n || document.getElementById('nova')) return;
+      var b = document.createElement('button'); b.id = 'nova'; b.textContent = 'O sistema tem uma versão nova. Toque para atualizar.';
+      b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:92vw;z-index:9999;padding:14px 22px;border:0;border-radius:4px;background:#1F5FA8;color:#fff;font:700 16px "Century Gothic",Arial,sans-serif;cursor:pointer';
+      b.onclick = function () { location.reload(); }; document.body.appendChild(b);
+    }).catch(function () { /* sem internet: tenta depois */ });
+  }
+  function primeira() {
+    busca().then(abre).catch(function () {
+      var d = document.getElementById('abre'); d.innerHTML = '<span role="alert">Não consegui abrir. Confira a internet.</span><button>Tentar de novo</button>'; d.lastChild.onclick = function () { location.reload(); };
+    });
+  }
+  try { var g = JSON.parse(localStorage.getItem(K)); if (g && g.js && g.css) abre(g); } catch (e) { /* primeira vez */ }
+  if (t) setTimeout(confere, 2500); else primeira();
+  setInterval(function () { if (t) confere(); }, 1800000);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
