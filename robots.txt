@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mariacristinaadvogada.github.io/sitemap.xml
