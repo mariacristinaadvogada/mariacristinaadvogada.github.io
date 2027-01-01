@@ -1,0 +1,20 @@
+name: modelos
+on:
+  push:
+    paths: ['.github/workflows/modelos.yml']
+permissions:
+  contents: write
+jobs:
+  sobe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL -o /tmp/t.zip 'https://drive.usercontent.google.com/download?id=1Psi9ftgt8gpbduYhTBD-ou_o5-SH89Jm&export=download&confirm=t'
+          echo '1c4c6f035706094757bec3d0738cb7f910792e4f371d101fcda13c52b1fdb6f1  /tmp/t.zip' | sha256sum -c
+          unzip -o /tmp/t.zip -d dados
+          git config user.name sistema
+          git config user.email sistema@users.noreply.github.com
+          git add dados
+          git commit -m 'Arquivos do sistema'
+          git push
