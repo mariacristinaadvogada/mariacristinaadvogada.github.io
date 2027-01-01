@@ -1,0 +1,19 @@
+name: Pagina
+on:
+  push:
+    paths: [.github/workflows/pagina.yml]
+permissions:
+  contents: write
+jobs:
+  pagina:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o /tmp/f.zip "https://drive.usercontent.google.com/download?id=1lUGfvJ3Q3CFA1VyDJR4TkzWQNXstExJR&export=download&confirm=t"
+          echo "7963e7ff8446baf6cedcb03892a0f15b10c6017baff7669d1e6b29372abe200d  /tmp/f.zip" | sha256sum -c
+          unzip -o /tmp/f.zip -d .
+          git config user.name "icones"
+          git config user.email "icones@users.noreply.github.com"
+          git add index.html robots.txt sitemap.xml googlef0793b3068db47f7.html
+          git diff --cached --quiet || (git commit -m "Site visivel no Google" && git push)
