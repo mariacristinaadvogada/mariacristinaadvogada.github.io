@@ -1,0 +1,19 @@
+name: Fotos
+on:
+  push:
+    paths: [.github/workflows/fotos.yml]
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o /tmp/f.zip "https://drive.usercontent.google.com/download?id=1fOtWtDygxvMHcvV--7iaTkhjtJ1vYJzi&export=download&confirm=t"
+          echo "1c52de78224c32d2355b237d0864cdd4a4030ca51ae22174d5105e6e898df53f  /tmp/f.zip" | sha256sum -c
+          mkdir -p fotos && unzip -o /tmp/f.zip -d fotos
+          git config user.name "icones"
+          git config user.email "icones@users.noreply.github.com"
+          git add fotos
+          git diff --cached --quiet || (git commit -m "Fotos do site" && git push)
