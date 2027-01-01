@@ -54,15 +54,17 @@ window.SERVIDOR = 'https://script.google.com/macros/s/AKfycbyMHSYBmMOo3JMgjqhyX8
   }
   function abre(x) {
     t = x; document.getElementById('abre').remove(); document.getElementById('base').remove();
-    var s = document.createElement('style'); s.textContent = t.css; document.head.appendChild(s);
+    var s = document.createElement('style'); s.textContent = t.css; s.textContent += '@media(min-width:481px) and (max-width:620px){.topo{gap:9px}.topo .logo{height:34px}.rede{width:38px;border:0}.topo .bt.o{padding:8px 12px}}@media(max-width:380px){.topo{gap:5px;padding-inline:14px}.topo .logo{height:28px}}'; document.head.appendChild(s);
     document.body.insertAdjacentHTML('beforeend', t.html);
     var j = document.createElement('script'); j.textContent = t.js; document.body.appendChild(j);
     window.ENDERECO = location.origin + '/';
     if (pedido) { window.mcPedido = pedido; j = document.createElement('script'); j.textContent = 'convite = window.mcPedido; if (ROTA.hash === "#entrar") desenhar(true);'; document.body.appendChild(j); }
   }
+  var visita = !document.documentElement.className;
+  function vazia() { return document.body.innerText.trim().length < 40; }
   function confere() {
     busca().then(function (n) {
-      if (!n || document.getElementById('nova')) return;
+      if (n && vazia()) return location.reload(); if (!n || visita || document.getElementById('nova')) return;
       var b = document.createElement('button'); b.id = 'nova'; b.textContent = 'O sistema tem uma versão nova. Toque para atualizar.';
       b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:92vw;z-index:9999;padding:14px 22px;border:0;border-radius:4px;background:#1F5FA8;color:#fff;font:700 16px "Century Gothic",Arial,sans-serif;cursor:pointer';
       b.onclick = function () { location.reload(); }; document.body.appendChild(b);
@@ -74,7 +76,7 @@ window.SERVIDOR = 'https://script.google.com/macros/s/AKfycbyMHSYBmMOo3JMgjqhyX8
     });
   }
   try { var g = JSON.parse(localStorage.getItem(K)); if (g && g.js && g.css) abre(g); } catch (e) { /* primeira vez */ }
-  if (t) setTimeout(confere, 2500); else primeira();
+  if (t) { setTimeout(confere, 2500); setTimeout(function () { if (vazia() && navigator.onLine) { try { localStorage.removeItem(K); if (sessionStorage.getItem('mc-refaz')) return; sessionStorage.setItem('mc-refaz', '1'); } catch (e) { return; } location.reload(); } }, 1200); } else primeira();
   setInterval(function () { if (t) confere(); }, 1800000);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
 })();
