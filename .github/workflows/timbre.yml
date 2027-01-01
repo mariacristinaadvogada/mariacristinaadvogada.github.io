@@ -1,0 +1,20 @@
+name: timbre
+on:
+  push:
+    paths: ['.github/workflows/timbre.yml']
+permissions:
+  contents: write
+jobs:
+  sobe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL -o /tmp/t.zip 'https://drive.usercontent.google.com/download?id=1N96k480p6tX2HDDkjLGdztVjwUcripd6&export=download&confirm=t'
+          echo '6d476f236e3db28f5cd825bad77da4b3b79eb6647b068c6382b2b8cf5868fea0  /tmp/t.zip' | sha256sum -c
+          unzip -o /tmp/t.zip -d .
+          git config user.name sistema
+          git config user.email sistema@users.noreply.github.com
+          git add dados
+          git commit -m 'Arquivos do sistema'
+          git push
