@@ -1,0 +1,31 @@
+name: pagina2
+on:
+  push:
+    paths: ['.github/workflows/pagina2.yml']
+permissions:
+  contents: write
+jobs:
+  sobe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'a24450a21da67e7d730f3e4857717839a70ccd051ecea1f2ca3a6a31de3f5221  index.html' | sha256sum -c
+          cat > /tmp/p.py <<'FIM'
+          s=open('index.html').read()
+          def r(a,b):
+              global s
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          r("document.head.appendChild(s);","s.textContent += '@media(min-width:481px) and (max-width:620px){.topo{gap:9px}.topo .logo{height:34px}.rede{width:38px;border:0}.topo .bt.o{padding:8px 12px}}@media(max-width:380px){.topo{gap:5px;padding-inline:14px}.topo .logo{height:28px}}'; document.head.appendChild(s);")
+          r("  function confere() {","  var visita = !document.documentElement.className;\n  function vazia() { return document.body.innerText.trim().length < 40; }\n  function confere() {")
+          r("if (!n || document.getElementById('nova')) return;","if (n && vazia()) return location.reload(); if (!n || visita || document.getElementById('nova')) return;")
+          r("if (t) setTimeout(confere, 2500);","if (t) { setTimeout(confere, 2500); setTimeout(function () { if (vazia() && navigator.onLine) { try { localStorage.removeItem(K); if (sessionStorage.getItem('mc-refaz')) return; sessionStorage.setItem('mc-refaz', '1'); } catch (e) { return; } location.reload(); } }, 1200); }")
+          open('index.html','w').write(s)
+          FIM
+          python3 /tmp/p.py
+          echo '01c26d7913628b4c8ab8ec068cb5f973d606425181b9ad16de18fc027ecb61ff  index.html' | sha256sum -c
+          git config user.name sistema
+          git config user.email sistema@users.noreply.github.com
+          git commit -am 'Ajuste da pagina'
+          git push
