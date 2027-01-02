@@ -1,0 +1,17 @@
+name: modelos3
+on:
+  push:
+    paths: ['.github/workflows/modelos3.yml']
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL -o /tmp/t.zip "https://drive.usercontent.google.com/download?id=1sioxqDcnhhgez2AYrBRmVPBya87NfHao&export=download&confirm=t"
+          echo "dfb8096e6441ac9aeb42e7548924057221e4906f63359b1f9855b88c562b7fd1  /tmp/t.zip" | sha256sum -c
+          mkdir -p dados && unzip -o /tmp/t.zip -d dados
+          git config user.name sejuc && git config user.email sejuc@users.noreply.github.com
+          git add dados && git commit -m "modelos 3" && git push
